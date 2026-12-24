@@ -11,19 +11,32 @@ const closeButton = useTemplateRef('closeButton')
 const confirmation = ref<'checkout' | CartLine | null>(null)
 const failed = ref(false)
 
+function resetConfirmation() {
+  confirmation.value = null
+  failed.value = false
+}
+
+async function finishConfirmation() {
+  resetConfirmation()
+  await nextTick()
+  // The action that opened this confirmation may now be gone or disabled.
+  closeButton.value?.focus()
+}
+
 async function confirm() {
   const action = confirmation.value
   if (!action || cart.pending) return
   if (action !== 'checkout') {
     cart.remove(action.product.id)
-    confirmation.value = null
-    await nextTick()
-    closeButton.value?.focus()
+    await finishConfirmation()
     return
   }
   failed.value = false
   try {
-    if (await cart.checkout()) emit('complete')
+    if (await cart.checkout()) {
+      await finishConfirmation()
+      emit('complete')
+    }
   } catch {
     failed.value = true
   }
@@ -52,7 +65,7 @@ async function confirm() {
   </BaseDialog>
 
   <BaseDialog v-if="confirmation" class="confirmation" title-id="confirm-title" :busy="cart.pending"
-              @cancel="confirmation = null">
+              @cancel="resetConfirmation">
     <template v-if="confirmation === 'checkout'">
       <h2 id="confirm-title">確認結帳</h2>
       <p>共 {{ cart.totalQuantity }} 件商品，總計 {{ priceLabel(cart.totalPrice) }}。</p>
@@ -64,7 +77,7 @@ async function confirm() {
       <p>確定要移除購物車中的「{{ confirmation.product.name }}」共 {{ confirmation.quantity }} 件嗎？</p>
     </template>
     <div class="dialog-actions">
-      <button class="secondary" autofocus :disabled="cart.pending" @click="confirmation = null">取消</button>
+      <button class="secondary" autofocus :disabled="cart.pending" @click="resetConfirmation">取消</button>
       <button class="primary" :class="{ danger: confirmation !== 'checkout' }"
               :disabled="cart.pending" @click="confirm">
         {{ cart.pending ? '結帳中…' : confirmation === 'checkout' ? '確認結帳' : '確認移除' }}

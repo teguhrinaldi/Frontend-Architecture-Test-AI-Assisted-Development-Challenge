@@ -1,14 +1,19 @@
 # Frontend Architecture Test — AI-Assisted Development Challenge
 
-A Vue 3 + TypeScript refactor of the supplied single-file storefront. The original eight product IDs, names, prices, Traditional Chinese interface, NT$ currency and asynchronous mock behavior are preserved. No backend, payments or real image files were supplied; product symbols are intentional placeholders.
+A Vue 3 and TypeScript storefront with a searchable catalog, cart drawer and simulated checkout. The eight products keep their original IDs, Traditional Chinese names and NT$ prices. The original image files were missing, so the catalog and cart share one locally bundled image with eight AI-generated product illustrations.
 
 ## Run locally
 
-Node.js 20+ recommended.
+Use Node.js 22.12 or later. Install dependencies and start the development server.
 
 ```sh
-npm install
+npm ci
 npm run dev
+```
+
+Run the following in a separate terminal. The build type-checks the project and creates a self-contained `dist/index.html` that opens offline. The root `index.html` is the Vite entry point.
+
+```sh
 npm run build
 npm test
 npx playwright install chromium
@@ -34,12 +39,16 @@ npm run test:e2e
 | Product search | Search input, reactive filtering, empty results |
 | Multiple quantities | Direct integer entry and increment/decrement; invalid values rejected |
 
-Checkout is a simulation, not a payment integration. It locks mutations and disables repeat submission while pending. Search is local and synchronous, so debouncing an eight-item catalog is unnecessary. No global resize or click listeners, inline handlers, or HTML-string injection remain.
+Press Enter or leave the quantity field to apply an edit. Invalid entries restore the last accepted value. Search filters the eight local names immediately. Filtering leaves the cart intact. Cart state lives in memory and resets on refresh.
+
+Checkout locks cart mutations until the simulated request finishes. A failed request leaves the cart available for retry. No payment or order data leaves the page.
 
 ## AI-assisted development record
 
-The supplied HTML was reviewed first; existing functionality and deliberately flagged issues were identified. AI was asked to propose a proportionate architecture, implement focused components and state, and verify each acceptance scenario including quantity boundaries and checkout race conditions. The original quantity arithmetic already supported deltas; a reproducible failure was not established, so direct multi-unit entry and validation were added rather than claiming a root cause. Human reviewers should inspect the test outcomes and explain each architectural choice.
+The original page reproduced the quantity bug in Chromium at 390 px. After adding one product, opening the cart and pressing +, the count became 2 and the drawer closed. Replacing the cart HTML detached the clicked button. The document click listener then treated it as an outside click. Keyed Vue rows now preserve the controls, and native dialogs handle dismissal without a document click listener.
+
+The refactor also replaced duplicate catalog renderers with a computed filter and moved quantity validation and totals into Pinia. During browser testing, consecutive invalid edits exposed a field reset bug. The quantity control now keeps a draft separate from the accepted cart value.
 
 ## Testing
 
-Unit tests cover repeat additions, total price/quantity, bulk updates, invalid and overflow quantities, missing IDs, removal, clearing and search. Playwright covers the full storefront flow at desktop and mobile sizes. See the QC record for the actual execution results.
+Vitest checks the cart and product loading logic. Playwright runs five scenarios in desktop and mobile Chromium. See the [QC record](QC.md) for the tested cases and results.

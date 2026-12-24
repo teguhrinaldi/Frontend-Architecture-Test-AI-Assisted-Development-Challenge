@@ -107,6 +107,7 @@ test('checkout requires confirmation, blocks duplicate submission, then clears t
   await expect(page.locator('.confirmation')).toBeVisible()
   await expect(page.locator('.toast')).toContainText('結帳成功')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.cart-icon')).toBeFocused()
   await expect(page.locator('#cartCount')).toHaveText('0')
   await page.locator('.cart-icon').click()
   await expect(page.locator('#totalPrice')).toHaveText('NT$ 0')
