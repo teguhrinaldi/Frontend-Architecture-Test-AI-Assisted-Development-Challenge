@@ -1,0 +1,26 @@
+{
+  "name": "vue-storefront",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "pinia": "^3.0.4",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "3.2.6",
+    "vue-tsc": "^3.4.4"
+  }
+}
